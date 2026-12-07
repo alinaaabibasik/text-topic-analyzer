@@ -1,0 +1,95 @@
+import com.github.jengelman.gradle.plugins.shadow.transformers.Log4j2PluginsCacheFileTransformer
+
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.gradleup.shadow' version '9.6.1'
+}
+
+group = 'ru.bonch'
+version = '1.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'org.apache.poi:poi-ooxml:6.0.0'
+    implementation 'org.apache.poi:poi-scratchpad:6.0.0'
+    implementation 'org.apache.logging.log4j:log4j-api:2.26.1'
+    implementation 'org.apache.logging.log4j:log4j-core:2.26.1'
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.13.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.13.4'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+}
+
+application {
+    mainClass = 'ru.bonch.textanalyzer.Main'
+}
+
+test {
+    useJUnitPlatform()
+    systemProperty 'java.awt.headless', 'true'
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+    }
+}
+
+javadoc {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.locale = 'ru'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+    failOnError = true
+}
+
+jar {
+    archiveClassifier = 'plain'
+}
+
+shadowJar {
+    archiveFileName = 'text-topic-analyzer.jar'
+    mergeServiceFiles()
+    transform(Log4j2PluginsCacheFileTransformer)
+    filesMatching(['META-INF/services/**', '**/Log4j2Plugins.dat']) {
+        duplicatesStrategy = DuplicatesStrategy.INCLUDE
+    }
+    exclude 'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    exclude 'module-info.class', 'META-INF/versions/*/module-info.class'
+    manifest {
+        attributes 'Main-Class': application.mainClass.get()
+    }
+}
+
+assemble.dependsOn shadowJar
+
+// Для сдачи нужен один JAR; дистрибутивы со стартовыми скриптами не создаются.
+['distTar', 'distZip', 'shadowDistTar', 'shadowDistZip'].each { name ->
+    tasks.named(name) { enabled = false }
+}
+
+// Обновляет готовую HTML-документацию после генерации.
+tasks.register('releaseDocs', Sync) {
+    dependsOn tasks.named('javadoc'), tasks.named('test')
+    from(layout.buildDirectory.dir('docs/javadoc'))
+    into(layout.projectDirectory.dir('docs/api'))
+}
+
+// Сдаваемый JAR обновляется только после успешных тестов и генерации JavaDoc.
+tasks.register('releaseJar', Copy) {
+    group = 'build'
+    description = 'Builds, tests and copies the standalone JAR into dist.'
+    dependsOn tasks.named('shadowJar'), tasks.named('test'), tasks.named('releaseDocs')
+    from(tasks.named('shadowJar').flatMap { it.archiveFile })
+    into(layout.projectDirectory.dir('dist'))
+}

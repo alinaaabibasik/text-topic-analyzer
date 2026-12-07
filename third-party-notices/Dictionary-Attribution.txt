@@ -1,0 +1,7 @@
+Словоформы подготовлены с помощью pymorphy3 2.0.6 (MIT) и морфологических данных OpenCorpora в pymorphy3-dicts-ru 2.4.417150.4580142.
+https://github.com/no-plagiarism/pymorphy3
+https://opencorpora.org/
+Данные OpenCorpora: Creative Commons Attribution-ShareAlike 3.0 Unported.
+https://creativecommons.org/licenses/by-sa/3.0/
+Изменения: отбор 1500 тематических терминов и ограниченных наборов форм, согласование слов в выражениях, нормализация ё/е. Полученный dictionary.csv предоставляется на тех же условиях CC BY-SA 3.0.
+Python используется только при подготовке данных; Java-приложение читает статический CSV.

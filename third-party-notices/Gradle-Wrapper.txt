@@ -1,0 +1,7 @@
+Gradle Wrapper 9.9.2
+Copyright the original author or authors, Gradle contributors.
+Gradle is licensed under the Apache License, Version 2.0.
+License: https://www.apache.org/licenses/LICENSE-2.0
+Upstream: https://github.com/gradle/gradle
+Generated Wrapper scripts and gradle/wrapper/gradle-wrapper.jar are included for reproducible builds.
+The complete Gradle distribution is downloaded by the Wrapper and is not bundled in this archive.

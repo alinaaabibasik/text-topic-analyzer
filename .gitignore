@@ -1,0 +1,17 @@
+# Gradle and build output
+.gradle/
+build/
+target/
+
+# Runtime output
+logs/
+results/
+results-*/
+
+# Local IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.class
